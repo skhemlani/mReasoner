@@ -14,6 +14,11 @@
 ; Section 11.1: System diagnostics
 ; ---------------------------------------------------------------------------------
 
+(defun bold (text)
+  (if (interactive-stream-p *standard-output*)
+      (format nil "~C[1m~A~C[0m" #\Esc text #\Esc)
+      text))
+
 (defun run-diagnostics (&key (v nil))
   (let ((size +size+)
         (atypicality +atypicality+)
@@ -22,6 +27,7 @@
         (compression +compression+)
         (distance +distance+)
         disabled-stochastic-mode)
+    
     (when (stochastic-enabled?)
       (setf disabled-stochastic-mode t)
       (disable-stochastic-mode)
@@ -97,7 +103,7 @@
           (when (not (diagnose-syllogism (list p1 p2) (nth i *syl-preds-v1.0*) :v v))
               (return-from run-syllogism-diagnostics "[FAILED]"))
           (incf i))))
-    (when (not v) "[OK]")))
+    (when (not v) (bold "[OK]"))))
 
 (defun diagnose-syllogism (premises old-predictions &key (v t))
   (let* ((premise1                 (first premises))
@@ -153,7 +159,7 @@
           (when (not (diagnose-immediate (list p1 p2) (nth i *imm-preds-v0.9*) :v v))
               (return-from run-immediate-inference-diagnostics "[FAILED]"))
           (incf i))))
-    (when (not v) "[OK]")))
+    (when (not v) (bold "[OK]"))))
 
 (defvar *imm-most-preds-v0.99*
   '(("Y" "Y") ("N" "N") ("N" "N") ("N" "N") ("N" "N") ("Y" "Y") ("N" "N") ("N" "N") ("N" "N")
@@ -183,7 +189,7 @@
           (when (not (diagnose-immediate (list p1 p2) (nth i *imm-most-preds-v0.99*)  :v v))
             (return-from run-immediate-inference-most-diagnostics "[FAILED]"))
           (incf i))))
-    (when (not v) "[OK]")))
+    (when (not v) (bold "[OK]"))))
 
 (defun diagnose-immediate (intensions old-predictions &key (v nil))
   "Fn for diagnosing immediate inference performance for both necessary and possibility tasks.
@@ -235,7 +241,7 @@
           (when (not (diagnose-consistency (list q1 q2) (nth i *imm-con-preds-v0.9*) :v v))
             (return-from run-consistency-diagnostics "[FAILED]"))
           (incf i))))
-    (when (not v) "[OK]")))
+    (when (not v) (bold "[OK]"))))
 
 (defun diagnose-consistency (intensions old-prediction &key (v nil))
   "fn for drawing 'consistency' conclusions"
@@ -254,7 +260,7 @@
 
 (defvar *set-mem-preds-v1.0*
   '("Y" "N" "N" "N" "N" "Y" "N" "N" "N" "N" "N" "N" "N" "N" "N" "N"
-    "N" "N" "N" "N" "N" "Y" "N" "N" "N" "N" "N" "N" "N" "N" "N" "N" ))
+    "N" "N" "N" "N" "N" "Y" "N" "N" "N" "Y" "N" "N" "N" "N" "N" "N" ))
 
 (defun run-set-membership-diagnostics (&key (v nil))
   "Compares current model's performance on a battery of set-membership problems (diagnostic
@@ -275,7 +281,7 @@
             (when (not (diagnose-set-membership (list c q1 q2) (nth i *set-mem-preds-v1.0*) :v v))
               (return-from run-set-membership-diagnostics "[FAILED]"))
             (incf i)))))
-    (when (not v) "[OK]")))
+    (when (not v) (bold "[OK]"))))
 
 (defun diagnose-set-membership (intensions old-prediction &key (v nil))
   "fn for drawing necessary conclusions"
@@ -323,7 +329,7 @@
         (when (not (diagnose-temporal-imm-inf (list p1 p2) (nth i *temporal-imm-inf-v1.0*) :v v))
           (return-from run-temporal-imm-inf-diagnostics "[FAILED]"))
         (incf i)))
-    (when (not v) "[OK]")))
+    (when (not v) (bold "[OK]"))))
 
 (defun diagnose-temporal-imm-inf (intensions old-prediction &key (v nil))
   "fn for drawing necessary conclusions"
@@ -387,7 +393,7 @@
                          t))
             (return-from run-temporal-deductions-diagnostics "[FAILED]"))
           (incf i))))
-      (when (not v) "[OK]")))
+      (when (not v) (bold "[OK]"))))
 
 (defun diagnose-temporal-deductions (intensions old-prediction &key (v nil))
   "fn for drawing necessary conclusions"
@@ -419,7 +425,7 @@
       (when (not (diagnose-durations-consistency (first p) (nth i *durations-consistency-v1.0*) :v v))
         (return-from run-durations-consistency-diagnostics "[FAILED]"))
       (incf i))
-    (when (not v) "[OK]")))
+    (when (not v) (bold "[OK]"))))
 
 (defun diagnose-durations-consistency (intensions old-prediction &key (v nil))
   "fn for drawing necessary conclusions"

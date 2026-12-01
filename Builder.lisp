@@ -230,11 +230,12 @@
  if numprop less that 1 (it's a proportion) so multiplies it by cardinality to yield a number that is a 
           proportion of cardinality
  adds property in predicate to individuals in model having art in them"
-  (let* ((card    (cardinality-value intension))
+  (let* ((new     (null model))
+         (card    (cardinality-value intension))
          (numprop (numprop-value intension))
          (subj    (list (subject intension)))
          (obj     (list (object intension))))
-    (when (null model) (setf model (make-individuals card subj))) ; inserts card initial individuals
+    (when new (setf model (make-individuals card subj))) ; inserts card initial individuals
 
     (cond
       ((< (length (entities model)) card)
@@ -248,10 +249,10 @@
        (cond
          ((negative-intension intension)
           (setf (individuals model) (add-new-property subj (negate-property obj) (individuals model) 1))
-          (when (null model) (setf (individuals model) (append (individuals model) (individuals (make-individuals 3 obj))))))
+          (when new (setf (individuals model) (append (individuals model) (individuals (make-individuals 3 obj))))))
          ((affirmative-intension intension)
           (setf (individuals model) (add-new-property subj obj (individuals model) 1))
-          (when (null model) (setf (individuals model) (append (individuals model) (individuals (make-individuals 2 obj))))))))
+          (when new (setf (individuals model) (append (individuals model) (individuals (make-individuals 2 obj))))))))
 
       ; For assertions with determiner: "most"
       ((or (is-most intension)
